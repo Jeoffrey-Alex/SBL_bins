@@ -1,9 +1,0 @@
-menu "M57 DDR controllers"
-	depends on AXERA_LUA
-
-config M57_DRAM
-	bool "M57 DRAM support"
-	help
-	  Select the M57 LPDDR4(x) driver support on M57 SOC.
-
-endmenu
