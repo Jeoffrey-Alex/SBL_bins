@@ -1,0 +1,9 @@
+# SES build output and per-user files
+Output/
+*.emSession
+.vscode/
+*.bak
+__pycache__/
+# signing keys: never commit (make_sbl_img.py regenerates local test keys if missing)
+keys/
+*.pem

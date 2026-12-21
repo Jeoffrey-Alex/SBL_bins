@@ -1,0 +1,246 @@
+<!DOCTYPE CrossStudio_Project_File>
+<!--
+  SBL (SafetyIsland Secondary Boot Loader) for AXERA M57 - SEGGER Embedded Studio project.
+
+  This project does NOT copy or modify any SDK file. Every source is referenced in place
+  from $(SI) = <SDK>/SafetyIsland, and the folder tree below mirrors SafetyIsland/.
+
+  It reproduces exactly what this command does:
+      cd SafetyIsland/sbl/build/sbl && make all MCU_COMPILER_CHOOSE=GCC PLAT=demo_nor_nand
+  (same toolchain, same source list, same CPPFLAGS/defines, same linker script, ld + libgcc).
+
+  The two files make generates temporarily (sbl/include/revision.h, board/mcu_auto.lds)
+  are generated into this project's Output/ folder instead, so SafetyIsland stays untouched.
+-->
+<solution Name="SBL" target="8" version="2">
+  <configuration Name="demo_nor_nand" />
+  <project Name="sbl">
+    <configuration
+      Name="Common"
+      macros="SI=$(ProjectDir)/ext/SafetyIsland;BUILD=$(ProjectDir)/ext/build;SH=C:/Program Files/Git/bin/sh.exe;TOOLCHAIN=C:/Users/C-Flux/Documents/Jeoffrey/Jeoffrey/01.Projects/Packages/gcc-linaro-7.5.0-2019.12-i686-mingw32_arm-linux-gnueabi/gcc-linaro-7.5.0-2019.12-i686-mingw32_arm-linux-gnueabi;GEN=Output/$(Configuration)/generated"
+      project_type="Externally Built Executable"
+      project_directory=""
+      build_generic_options_file_name="$(StudioDir)/bin/gcc_build_options.xml"
+      build_toolchain_directory="$(TOOLCHAIN)/bin"
+      gcc_prefix="arm-linux-gnueabi-"
+      gcc_target="arm-linux-gnueabi"
+      gcc_version="7.5.0"
+      build_intermediate_directory="Output/$(Configuration)/Obj"
+      build_output_directory="Output/$(Configuration)/Exe"
+      build_output_file_name="$(OutDir)/sbl.elf"
+      Target="Cortex-R5"
+      arm_architecture="v7R"
+      arm_core_type="Cortex-R5"
+      arm_endian="Little"
+      debug_target_connection="J-Link"
+      gcc_cl_optimization_level="None"
+      gcc_cl_enable_debug_info="Yes"
+      gcc_cl_function_sections="No"
+      gcc_cl_data_sections="No"
+      gcc_cl_omit_frame_pointer="No"
+      gcc_cl_warnings_as_errors="No"
+      c_user_include_directories="$(SI)/driver/adc/;$(SI)/board/include;$(SI)/driver/include;$(SI)/driver/dmaper;$(SI)/sbl/include;$(SI)/driver/ddr/ddr;$(GEN)"
+      c_additional_options="-O1;-g;-Wall;-MMD;-MP;-fno-builtin;-fno-common;-Werror;-ffunction-sections;-fdata-sections;-Wno-error=unused-but-set-variable;-Wno-error=maybe-uninitialized;-Wno-error=pointer-to-int-cast;-Wno-error=int-to-pointer-cast"
+      asm_additional_options="-O1;-g;-Wall;-MMD;-MP;-fno-builtin;-fno-common;-Werror;-ffunction-sections;-fdata-sections;-Wno-error=unused-but-set-variable;-Wno-error=maybe-uninitialized;-Wno-error=pointer-to-int-cast;-Wno-error=int-to-pointer-cast"
+      c_preprocessor_definitions="DDRMC_INIT_EN;DDR_DETECT_BOARD_ID;SYSTEM_MEMORY_SZ=0x40000000ULL;FLASH_TYPE_NOR;FLASH_TYPE_NAND;CONFIG_MANAGE_AB;MAIN_NAND_FLASH_TYPE=&quot;4K&quot;;MAIN_NAND_FLASH_SAMPLE_DELAY=3;PRODUCT_SBL;PRODUCT_SBL_BOOT;CURRENT_CORE0;SUPPORT_COMMON_ADC_DRIVER;SUPPORT_MBIST_SW;SUPPORT_ATF;SUPPORT_OPTEE;BOARD_DEMO;CONFIG_SIZE_PARTITION_SPL=0x80000;CONFIG_SIZE_PARTITION_RTOS=0x200000"
+      external_c_compile_command="&quot;$(ToolChainDir)/$(GCCPrefix)gcc&quot; $(Includes) $(COptions) $(COnlyOptions) $(Defines) -c -o &quot;$(RelTargetPath)&quot; &quot;$(InputPath)&quot; -MF &quot;$(RelDependencyPath)&quot; -fno-diagnostics-show-caret"
+      external_assemble_command="&quot;$(ToolChainDir)/$(GCCPrefix)gcc&quot; $(Includes) $(AsmOptions) $(Defines) -c -o &quot;$(RelTargetPath)&quot; &quot;$(InputPath)&quot;"
+      link_linker_script_file="$(GEN)/mcu_auto.lds"
+      linker_pre_build_command="&quot;$(ToolChainDir)/$(GCCPrefix)gcc&quot; -E -P -x c -DCPUDIR=$(IntDir) -DCONFIG_ROM_BASE=0xffff0000 -DCONFIG_ROM_MAX_SIZE=0x10000 -DCONFIG_SPL_TEXT_BASE=0x200600 -DCONFIG_SPL_MAX_SIZE=0x19800 -DCONFIG_SPL_BSS_START_ADDR=0x21AE00 -DCONFIG_SPL_BSS_MAX_SIZE=0x3200 &quot;$(SI)/board/mcu.lds&quot; -o &quot;$(GEN)/mcu_auto.lds&quot;"
+      external_link_command="&quot;$(ToolChainDir)/$(GCCPrefix)ld&quot; $(Objects) -o &quot;$(RelTargetPath)&quot; -Map &quot;$(RelMapPath)&quot; --gc-sections -T &quot;$(GEN)/mcu_auto.lds&quot; -L &quot;$(TOOLCHAIN)/lib/gcc/arm-linux-gnueabi/7.5.0&quot; -lgcc"
+      linker_post_build_command="&quot;$(ToolChainDir)/$(GCCPrefix)objcopy&quot; -O binary &quot;$(RelTargetPath)&quot; &quot;$(OutDir)/sbl.bin&quot; &amp;&amp; &quot;$(SH)&quot; -c &quot;'$(ToolChainDir)/$(GCCPrefix)objdump' -D -S '$(RelTargetPath)' &gt; '$(OutDir)/sbl.dis'&quot;"
+      linker_post_build_command_output_file="$(OutDir)/sbl.bin" />
+    <configuration
+      Name="demo_nor_nand"
+      pre_build_command="&quot;$(SH)&quot; -c &quot;mkdir -p '$(GEN)' &amp;&amp; echo '#define PRODUCT_SW_VERSION' `cut -d= -f2 '$(BUILD)/version/m57_version.mk' | xargs '$(BUILD)/scripts/parse_sdk_version.sh'` &gt; '$(GEN)/revision.h'&quot;"
+      pre_build_command_control="Always Run" />
+    <folder Name="board">
+      <file file_name="$(SI)/board/vectors.S" />
+      <file file_name="$(SI)/board/start.S" />
+      <file file_name="$(SI)/board/lowlevel_init.S" />
+      <file file_name="$(SI)/board/crt0.S" />
+      <file file_name="$(SI)/board/mpu.c" />
+      <file file_name="$(SI)/board/mcu.lds">
+        <configuration Name="Common" build_exclude_from_build="Yes" />
+      </file>
+    </folder>
+    <folder Name="driver">
+      <folder Name="adc">
+        <file file_name="$(SI)/driver/adc/ax_adc.c" />
+      </folder>
+      <folder Name="axdma">
+        <file file_name="$(SI)/driver/axdma/axdma.c" />
+      </folder>
+      <folder Name="common">
+        <file file_name="$(SI)/driver/common/cmn.c" />
+      </folder>
+      <folder Name="core">
+        <file file_name="$(SI)/driver/core/arm_r5.S" />
+        <file file_name="$(SI)/driver/core/core.c" />
+      </folder>
+      <folder Name="ddr">
+        <file file_name="$(SI)/driver/ddr/ddr_init.c" />
+        <file file_name="$(SI)/driver/ddr/ddrmc_init.c" />
+        <file file_name="$(SI)/driver/ddr/ddrmc_common.c" />
+        <file file_name="$(SI)/driver/ddr/ddrmc_lpddr4_tmg_cfg.c" />
+        <file file_name="$(SI)/driver/ddr/ddrmc_init_train.c" />
+        <file file_name="$(SI)/driver/ddr/ddr_scan.c" />
+        <file file_name="$(SI)/driver/ddr/ddr_eye.c" />
+      </folder>
+      <folder Name="dmaper">
+        <file file_name="$(SI)/driver/dmaper/dmaper.c" />
+      </folder>
+      <folder Name="efuse">
+        <file file_name="$(SI)/driver/efuse/efuse_drv.c" />
+      </folder>
+      <folder Name="gpio">
+        <file file_name="$(SI)/driver/gpio/gpio.c" />
+      </folder>
+      <folder Name="gzipd">
+        <file file_name="$(SI)/driver/gzipd/ax_gzipd_drv.c" />
+      </folder>
+      <folder Name="pinmux">
+        <file file_name="$(SI)/driver/pinmux/pinmux.c" />
+      </folder>
+      <folder Name="remap">
+        <file file_name="$(SI)/driver/remap/remap.c" />
+      </folder>
+      <folder Name="secure">
+        <file file_name="$(SI)/driver/secure/hsm_drv.c" />
+        <file file_name="$(SI)/driver/secure/secure.c" />
+        <file file_name="$(SI)/driver/secure/rollback.c" />
+      </folder>
+      <folder Name="spi">
+        <file file_name="$(SI)/driver/spi/dw_spi_mst.c" />
+        <file file_name="$(SI)/driver/spi/flash_common.c" />
+        <file file_name="$(SI)/driver/spi/spinor.c" />
+        <file file_name="$(SI)/driver/spi/spinand.c" />
+      </folder>
+      <folder Name="timer">
+        <file file_name="$(SI)/driver/timer/timer.c" />
+      </folder>
+      <folder Name="uart">
+        <file file_name="$(SI)/driver/uart/uart.c" />
+        <file file_name="$(SI)/driver/uart/printf.c" />
+      </folder>
+      <folder Name="wdt">
+        <file file_name="$(SI)/driver/wdt/wdt.c" />
+      </folder>
+    </folder>
+    <folder Name="sbl">
+      <folder Name="board">
+        <file file_name="$(SI)/sbl/board/board.c" />
+      </folder>
+      <folder Name="boot">
+        <file file_name="$(SI)/sbl/boot/mtdpart.c" />
+        <file file_name="$(SI)/sbl/boot/boot.c" />
+        <file file_name="$(SI)/sbl/boot/part.c" />
+        <file file_name="$(SI)/sbl/boot/android_bootloader_message.c" />
+        <file file_name="$(SI)/sbl/boot/android_ab.c" />
+        <file file_name="$(SI)/sbl/boot/android_ab_manage.c" />
+        <file file_name="$(SI)/sbl/boot/android_cmd_abc.c" />
+        <file file_name="$(SI)/sbl/boot/android_cmd_bcb.c" />
+        <file file_name="$(SI)/sbl/boot/mbist.c" />
+        <file file_name="$(SI)/sbl/boot/part_efi.c">
+          <configuration Name="Common" build_exclude_from_build="Yes" />
+        </file>
+      </folder>
+      <folder Name="build">
+        <file file_name="$(SI)/sbl/build/common_drv.mak">
+          <configuration Name="Common" build_exclude_from_build="Yes" />
+        </file>
+        <folder Name="fdl">
+          <file file_name="$(SI)/sbl/build/fdl/config.mak">
+            <configuration Name="Common" build_exclude_from_build="Yes" />
+          </file>
+          <file file_name="$(SI)/sbl/build/fdl/Makefile">
+            <configuration Name="Common" build_exclude_from_build="Yes" />
+          </file>
+        </folder>
+        <folder Name="sbl">
+          <file file_name="$(SI)/sbl/build/sbl/config.mak">
+            <configuration Name="Common" build_exclude_from_build="Yes" />
+          </file>
+          <file file_name="$(SI)/sbl/build/sbl/Makefile">
+            <configuration Name="Common" build_exclude_from_build="Yes" />
+          </file>
+          <file file_name="$(SI)/sbl/build/sbl/version.mk">
+            <configuration Name="Common" build_exclude_from_build="Yes" />
+          </file>
+        </folder>
+        <folder Name="sd">
+          <file file_name="$(SI)/sbl/build/sd/config.mak">
+            <configuration Name="Common" build_exclude_from_build="Yes" />
+          </file>
+          <file file_name="$(SI)/sbl/build/sd/Makefile">
+            <configuration Name="Common" build_exclude_from_build="Yes" />
+          </file>
+          <file file_name="$(SI)/sbl/build/sd/version.mk">
+            <configuration Name="Common" build_exclude_from_build="Yes" />
+          </file>
+        </folder>
+      </folder>
+      <folder Name="fatfs">
+        <file file_name="$(SI)/sbl/fatfs/diskio.c">
+          <configuration Name="Common" build_exclude_from_build="Yes" />
+        </file>
+        <file file_name="$(SI)/sbl/fatfs/ff.c">
+          <configuration Name="Common" build_exclude_from_build="Yes" />
+        </file>
+      </folder>
+      <folder Name="fdl">
+        <file file_name="$(SI)/sbl/fdl/fdl_can.c">
+          <configuration Name="Common" build_exclude_from_build="Yes" />
+        </file>
+        <file file_name="$(SI)/sbl/fdl/fdl_channel.c">
+          <configuration Name="Common" build_exclude_from_build="Yes" />
+        </file>
+        <file file_name="$(SI)/sbl/fdl/fdl_engine.c">
+          <configuration Name="Common" build_exclude_from_build="Yes" />
+        </file>
+        <file file_name="$(SI)/sbl/fdl/fdl_frame.c">
+          <configuration Name="Common" build_exclude_from_build="Yes" />
+        </file>
+        <file file_name="$(SI)/sbl/fdl/fdl_sdio_slv.c">
+          <configuration Name="Common" build_exclude_from_build="Yes" />
+        </file>
+        <file file_name="$(SI)/sbl/fdl/fdl_spi_slv.c">
+          <configuration Name="Common" build_exclude_from_build="Yes" />
+        </file>
+        <file file_name="$(SI)/sbl/fdl/fdl_uart.c">
+          <configuration Name="Common" build_exclude_from_build="Yes" />
+        </file>
+        <file file_name="$(SI)/sbl/fdl/fdl_usb.c">
+          <configuration Name="Common" build_exclude_from_build="Yes" />
+        </file>
+      </folder>
+      <folder Name="include">
+        <file file_name="$(SI)/sbl/include/android_ab.h" />
+        <file file_name="$(SI)/sbl/include/android_ab_manage.h" />
+        <file file_name="$(SI)/sbl/include/android_bootloader_message.h" />
+        <file file_name="$(SI)/sbl/include/android_cmd.h" />
+        <file file_name="$(SI)/sbl/include/board.h" />
+        <file file_name="$(SI)/sbl/include/boot.h" />
+        <file file_name="$(SI)/sbl/include/diskio.h" />
+        <file file_name="$(SI)/sbl/include/fdl_channel.h" />
+        <file file_name="$(SI)/sbl/include/fdl_engine.h" />
+        <file file_name="$(SI)/sbl/include/fdl_frame.h" />
+        <file file_name="$(SI)/sbl/include/ffconf.h" />
+        <file file_name="$(SI)/sbl/include/ff.h" />
+        <file file_name="$(SI)/sbl/include/img_header.h" />
+        <file file_name="$(SI)/sbl/include/mbist.h" />
+        <file file_name="$(SI)/sbl/include/mtdparts.h" />
+        <file file_name="$(SI)/sbl/include/part_efi.h" />
+        <file file_name="$(SI)/sbl/include/part.h" />
+        <file file_name="$(SI)/sbl/include/trace.h" />
+      </folder>
+      <folder Name="trace">
+        <file file_name="$(SI)/sbl/trace/trace.c" />
+      </folder>
+      <file file_name="$(SI)/sbl/main.c" />
+      <file file_name="$(SI)/sbl/Makefile">
+        <configuration Name="Common" build_exclude_from_build="Yes" />
+      </file>
+    </folder>
+  </project>
+</solution>
